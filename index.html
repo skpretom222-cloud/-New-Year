@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome 2027 – Gift Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,400&family=Poppins:wght@300;400;600&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#ffd36b;--pink:#ff6f91;--cream:#fff3cf;--ink:#070a24;--glass:rgba(255,255,255,.1);--line:rgba(255,255,255,.2);
+  --bg:linear-gradient(180deg,#06082a 0%,#1c1160 34%,#8a2f6c 70%,#ff9a4d 100%)}
+body[data-theme="midnight"]{--bg:linear-gradient(180deg,#02040f 0%,#0b1e4a 40%,#1d4ed8 80%,#38bdf8 100%);--gold:#9fe3ff;--pink:#a78bfa}
+body[data-theme="rose"]{--bg:linear-gradient(180deg,#2a0a2e 0%,#6d1b5e 40%,#e0457b 80%,#ffb199 100%);--gold:#ffd6a5;--pink:#ff7eb6}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--ink)}
+body{font-family:'Poppins','Hind Siliguri',sans-serif;color:#fff;min-height:100vh;overflow-x:hidden}
+body.locked{overflow:hidden;height:100vh}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;z-index:45;pointer-events:none}
+button{font-family:inherit}
+.btn{padding:12px 22px;border-radius:999px;border:0;font:600 .88rem 'Poppins','Hind Siliguri',sans-serif;cursor:pointer;color:#2a1240;background:linear-gradient(90deg,var(--gold),var(--pink));transition:transform .15s;text-decoration:none;display:inline-block}
+.btn:active{transform:scale(.95)}
+.btn.ghost{background:var(--glass);color:#fff;border:1px solid var(--line);backdrop-filter:blur(8px)}
+.btn.sm{padding:8px 14px;font-size:.78rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+
+/* start */
+#start{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,#2b1a66,#070a24 70%);transition:opacity .8s}
+#start.gone{opacity:0;pointer-events:none}
+#start .moon{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe8,#ffe9a8 60%,#e8c46a);box-shadow:0 0 60px 20px rgba(255,230,150,.35);margin-bottom:26px;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+#start h1{font-family:'Fraunces','Hind Siliguri',serif;font-weight:600;font-size:clamp(1.7rem,6.5vw,2.5rem);color:var(--cream)}
+#start p{margin-top:8px;opacity:.8;font-weight:300}
+.langrow{display:flex;gap:8px;margin-top:22px}
+.openrow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+
+/* scenes */
+.scene{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden}
+.scene.on{display:flex;animation:fadein .8s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.skip{position:fixed;top:14px;right:14px;z-index:48;display:none}
+.skip.on{display:block}
+#s1{background:radial-gradient(circle at 50% 80%,#3a1630,#120a2a 60%,#05061a)}
+#s3{background:radial-gradient(circle at 50% 60%,#3a1a6a,#0c0830 72%)}
+#s4{background:radial-gradient(circle at 50% 45%,#2a1450,#070a24 75%)}
+.big26{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(5rem,26vw,10rem);line-height:1;display:flex}
+.big26 span{display:inline-block;background:linear-gradient(180deg,#ffe9b8,#ff8a4d 70%,#b8341f);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:ember 5.5s ease-in forwards}
+.big26 span:nth-child(1){animation-delay:1.2s}.big26 span:nth-child(2){animation-delay:1.8s}.big26 span:nth-child(3){animation-delay:2.4s}.big26 span:nth-child(4){animation-delay:3s}
+@keyframes ember{0%{opacity:1;transform:none;filter:none}35%{opacity:1;filter:drop-shadow(0 0 20px #ff8a4d)}100%{opacity:0;transform:translateY(-190px) scale(.5) rotate(18deg);filter:blur(10px)}}
+.sceneTitle{font-family:'Fraunces','Hind Siliguri',serif;font-size:clamp(1.5rem,6vw,2.2rem);margin-top:16px;color:var(--cream)}
+.sceneSub{margin-top:8px;font-weight:300;opacity:.85;max-width:26em;line-height:1.6}
+.fadeLate{opacity:0;animation:fadein 1.2s 2.5s forwards}
+.hint{font-size:.85rem;opacity:.8;animation:bob 2s infinite;margin-top:8px}
+
+/* gift box */
+.gift{position:relative;width:220px;height:260px;margin-top:10px;cursor:pointer;animation:giftShake 2.6s ease-in-out infinite;background:none;border:0;color:inherit}
+@keyframes giftShake{0%,70%,100%{transform:none}74%{transform:rotate(-4deg)}78%{transform:rotate(4deg)}82%{transform:rotate(-3deg)}86%{transform:rotate(3deg)}}
+.gift.open{animation:none}
+.gbody{position:absolute;left:30px;right:30px;bottom:0;height:150px;border-radius:12px 12px 16px 16px;background:linear-gradient(135deg,#ff6f91,#8b5cf6);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.gbody::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:30px;margin-left:-15px;background:linear-gradient(90deg,#f6b73c,#ffe08a,#f6b73c)}
+.glid{position:absolute;left:18px;right:18px;bottom:138px;height:56px;border-radius:12px;background:linear-gradient(135deg,#ff8aa6,#a07bff);box-shadow:0 8px 18px rgba(0,0,0,.35);transition:transform .9s cubic-bezier(.3,1.4,.5,1),opacity 1.4s;z-index:3}
+.glid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:30px;margin-left:-15px;background:linear-gradient(90deg,#f6b73c,#ffe08a,#f6b73c)}
+.glid span{position:absolute;left:50%;top:-34px;margin-left:-26px;font-size:3.2rem;line-height:1}
+.gift.open .glid{transform:translateY(-130px) rotate(-22deg) translateX(-30px);opacity:0}
+.grays{position:absolute;left:50%;bottom:150px;width:420px;height:420px;margin:0 0 -210px -210px;background:repeating-conic-gradient(from 0deg,rgba(255,225,130,.55) 0 8deg,transparent 8deg 20deg);border-radius:50%;opacity:0;transform:scale(.2);-webkit-mask:radial-gradient(circle,#000 0,transparent 68%);mask:radial-gradient(circle,#000 0,transparent 68%);z-index:1}
+.gift.open .grays{animation:raysIn 1.6s ease-out forwards}
+@keyframes raysIn{0%{opacity:0;transform:scale(.2) rotate(0)}40%{opacity:1}100%{opacity:.85;transform:scale(1.15) rotate(40deg)}}
+.gyear{position:absolute;left:0;right:0;bottom:140px;text-align:center;font-family:'Fraunces',serif;font-weight:600;font-size:3.6rem;color:#fff;opacity:0;z-index:2;text-shadow:0 0 30px #ffd36b}
+.gift.open .gyear{animation:yearUp 1.8s .35s cubic-bezier(.2,1,.3,1) forwards}
+@keyframes yearUp{0%{opacity:0;transform:translateY(40px) scale(.5)}100%{opacity:1;transform:translateY(-120px) scale(1.2)}}
+
+/* name reveal */
+.nrName{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;margin-top:6px;max-width:94vw}
+.nl{display:inline-block;opacity:0;font-family:'Fraunces','Hind Siliguri',serif;font-weight:600;font-size:clamp(2.8rem,14vw,5.2rem);line-height:1.25;background:linear-gradient(180deg,#fff,#ffe9a8 50%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;transform:translateY(70px) scale(.3) rotate(-14deg);animation:letterIn .75s cubic-bezier(.2,1.5,.4,1) forwards;animation-delay:calc(var(--i)*.16s + .5s);filter:drop-shadow(0 0 14px rgba(255,200,90,.7))}
+@keyframes letterIn{to{opacity:1;transform:none}}
+.nrFrom{margin-top:18px;font-size:1.15rem;color:var(--cream);opacity:0;transition:opacity 1s}
+.nrFrom.on{opacity:1}
+.nrMsg{margin-top:10px;max-width:24em;line-height:1.6;font-weight:300;opacity:0;transition:opacity 1s}
+.nrMsg.on{opacity:.95}
+
+/* app */
+#app{position:relative;z-index:2;visibility:hidden;opacity:0;transition:opacity 1.2s;background:var(--bg);min-height:100vh;transition:opacity 1.2s,background .6s}
+body.open #app{visibility:visible;opacity:1}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s infinite ease-in-out}
+@keyframes tw{50%{opacity:.15;transform:scale(.5)}}
+.fab{position:fixed;right:12px;top:12px;z-index:20;display:none;gap:8px}
+body.open .fab{display:flex}
+.page{display:none;position:relative;z-index:2;padding-bottom:96px}
+.page.on{display:block;animation:fadein .5s}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;justify-content:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(8,6,36,.78);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+body.open #nav{display:flex}
+#nav button{flex:1;max-width:120px;padding:8px 4px;border-radius:14px;border:0;background:transparent;color:#fff;opacity:.65;font:400 .7rem 'Poppins','Hind Siliguri',sans-serif;cursor:pointer}
+#nav button b{display:block;font-size:1.3rem;font-weight:400}
+#nav button.on{opacity:1;background:rgba(255,255,255,.14);font-weight:600}
+
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:64px 20px 0;text-align:center;overflow:hidden}
+.eyebrow{letter-spacing:.45em;text-transform:uppercase;font-weight:300;font-size:clamp(.7rem,2.6vw,.9rem);color:var(--gold)}
+.year{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(5.2rem,27vw,10.5rem);line-height:1.1;filter:drop-shadow(0 6px 30px rgba(0,0,0,.3))}
+.year.pre{animation:yglow 2.6s ease-in-out 2.2s infinite}
+@keyframes yglow{50%{filter:drop-shadow(0 0 30px rgba(255,190,90,.85))}}
+.year span{display:inline-block;opacity:0;transform:translateY(40px) scale(.8);background:linear-gradient(180deg,#fff,var(--cream) 40%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body.open .year span{animation:pop .8s cubic-bezier(.2,1.4,.4,1) forwards}
+body.open .year span:nth-child(1){animation-delay:.3s}body.open .year span:nth-child(2){animation-delay:.45s}body.open .year span:nth-child(3){animation-delay:.6s}body.open .year span:nth-child(4){animation-delay:.75s}
+@keyframes pop{to{opacity:1;transform:none}}
+.hello{font-family:'Fraunces','Hind Siliguri',serif;font-style:italic;font-size:clamp(1.3rem,5vw,1.9rem)}
+.toName{margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;position:relative;z-index:3}
+.toName .w{display:inline-block;font-family:'Fraunces','Hind Siliguri',serif;font-weight:600;font-size:clamp(1.6rem,7vw,2.4rem);background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:wave 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.12s)}
+@keyframes wave{0%,100%{transform:translateY(0);filter:drop-shadow(0 0 0 transparent)}50%{transform:translateY(-7px);filter:drop-shadow(0 4px 12px rgba(255,200,90,.8))}}
+.toPlain{margin-top:10px;color:var(--gold);font-size:1.05rem}
+.fromLine{margin-top:4px;font-size:.95rem;color:var(--cream);position:relative;z-index:3}
+.msgCard{margin-top:10px;max-width:24em;padding:10px 16px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid var(--line);font-size:.92rem;line-height:1.55;position:relative;z-index:3;display:none}
+.countLabel{margin-top:14px;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);position:relative;z-index:3}
+.count{display:flex;gap:10px;justify-content:center}
+.count div{flex:1;max-width:96px;padding:12px 4px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.count strong{display:block;font:600 1.6rem 'Poppins';color:var(--gold)}
+.count span{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+#heroCount{margin-top:8px;position:relative;z-index:3}
+.bdNote{font-size:.72rem;opacity:.75;margin-top:8px;position:relative;z-index:3;max-width:22em;line-height:1.5}
+.progWrap{margin:12px auto 0;width:min(86vw,360px);position:relative;z-index:3}
+.prog{height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.prog .bar{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--pink));transition:width 1.4s}
+.ptxt{font-size:.75rem;opacity:.8;margin-top:6px}
+.wish{margin:12px auto 0;max-width:30em;min-height:5.2em;font-weight:300;line-height:1.75;font-size:clamp(.95rem,3.3vw,1.08rem);transition:opacity .45s;position:relative;z-index:3}
+.wish.fade{opacity:0}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;position:relative;z-index:3}
+.themes{display:flex;gap:10px;justify-content:center;margin-top:12px;position:relative;z-index:3}
+.themes button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.themes button.on{border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.7)}
+.skyline{position:absolute;left:0;right:0;bottom:0;width:100%;height:30vh;min-height:170px;z-index:1;pointer-events:none}
+.skyline .win{animation:tw 2.4s infinite ease-in-out}
+.dawn{position:absolute;left:-10%;right:-10%;bottom:0;height:50vh;background:radial-gradient(ellipse at 50% 100%,rgba(255,170,80,.95),rgba(255,111,145,.45) 40%,transparent 70%);z-index:0;pointer-events:none;transition:opacity 2s;opacity:.3}
+.sk-label{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:.7rem;letter-spacing:.3em;opacity:.55;z-index:2}
+
+.wrap{position:relative;max-width:700px;margin:0 auto;padding:60px 18px 10px;text-align:center}
+.panel{background:rgba(10,8,40,.45);border:1px solid var(--line);border-radius:26px;padding:22px 18px;backdrop-filter:blur(12px);margin-bottom:20px}
+.panel h2{font-family:'Fraunces','Hind Siliguri',serif;font-weight:600;font-size:1.3rem;margin-bottom:6px;color:var(--cream)}
+.panel p.s{font-size:.85rem;opacity:.8;margin-bottom:14px;line-height:1.6}
+input,textarea{width:100%;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:#fff;font:400 .92rem 'Poppins','Hind Siliguri',sans-serif;outline:none;margin-bottom:10px}
+textarea{min-height:76px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--gold)}
+::placeholder{color:rgba(255,255,255,.5)}
+.note{font-size:.75rem;opacity:.7;line-height:1.55;margin-top:8px}
+
+/* time page */
+.bdRow{display:flex;align-items:center;justify-content:center;gap:16px}
+.bdIcon{font-size:3rem;filter:drop-shadow(0 0 16px rgba(255,211,107,.6))}
+.bdClock{font:600 2.1rem 'Poppins',sans-serif;letter-spacing:.06em;color:var(--gold);text-align:left}
+.bdDate{font-size:.9rem;opacity:.85;text-align:left;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{padding:12px 6px;border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.stat strong{display:block;font:600 1.35rem 'Poppins';color:var(--gold)}
+.stat span{font-size:.7rem;opacity:.8}
+.tl{display:flex;align-items:center;gap:10px}
+.tlEnd{font-family:'Fraunces','Hind Siliguri',serif;font-weight:600;font-size:1.1rem;color:var(--cream)}
+.tlTrack{position:relative;flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.18)}
+.tlFill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--pink));width:0;transition:width 1.4s}
+.tlStar{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);font-size:1.5rem;filter:drop-shadow(0 0 10px #ffd36b);transition:left 1.4s}
+.jRow{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1;min-width:200px;max-width:280px}
+.mt{position:relative;overflow:hidden;padding:10px 4px;border-radius:12px;font-size:.78rem;background:rgba(255,255,255,.08);border:1px solid var(--line);opacity:.55}
+.mt.past{background:linear-gradient(135deg,rgba(255,211,107,.9),rgba(255,111,145,.85));color:#2a1240;opacity:1;font-weight:600}
+.mt.now{opacity:1;border-color:var(--gold);animation:glowb 2s infinite}
+.mt.now i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(255,211,107,.9),rgba(255,111,145,.8));z-index:0}
+.mt.now span{position:relative;z-index:1;color:#fff;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+@keyframes glowb{50%{box-shadow:0 0 14px rgba(255,211,107,.8)}}
+.glass{width:110px;height:auto;filter:drop-shadow(0 0 14px rgba(255,200,90,.35))}
+.world{list-style:none;display:grid;gap:8px;text-align:left}
+.world li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.08);font-size:.85rem}
+.world li b{font-weight:600}
+.world li small{display:block;opacity:.7;font-size:.72rem;margin-top:2px}
+.world li.here{background:linear-gradient(90deg,rgba(255,211,107,.3),rgba(255,111,145,.25))}
+.world li.me{border:1px solid var(--gold)}
+
+/* fun page */
+.cookie{font-size:4rem;background:none;border:0;cursor:pointer;display:block;margin:0 auto;transition:transform .2s}
+.cookie.crack{animation:shake .5s}
+@keyframes shake{25%{transform:rotate(-14deg) scale(1.1)}75%{transform:rotate(14deg) scale(1.1)}}
+.slip{margin:14px auto 0;max-width:22em;padding:14px 18px;border-radius:14px;background:#fff6dc;color:#4a2a10;font-family:'Fraunces','Hind Siliguri',serif;font-size:1rem;line-height:1.55;display:none}
+.slip.on{display:block;animation:fadein .6s}
+.lucky{display:none;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.lucky.on{display:grid;animation:fadein .6s}
+.lucky div{padding:12px 4px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:.72rem}
+.lucky strong{display:block;font-size:1.3rem;margin-top:4px}
+.dot{display:inline-block;width:22px;height:22px;border-radius:50%;vertical-align:middle;border:2px solid #fff}
+.res{list-style:none;text-align:left;display:grid;gap:8px;margin-bottom:12px}
+.res li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.1);font-size:.9rem}
+.res li.done span{text-decoration:line-through;opacity:.55}
+.res li span{flex:1;word-break:break-word}
+.res button{background:none;border:0;color:#fff;font-size:1.1rem;cursor:pointer;opacity:.8}
+.res input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:#ffd36b}
+.balloon{position:fixed;bottom:-80px;z-index:44;text-align:center;pointer-events:none;animation:balloon 7s ease-in forwards}
+.balloon em{display:block;font-style:normal;font-size:3rem}
+.balloon span{display:inline-block;max-width:150px;font-size:.8rem;background:rgba(255,255,255,.92);color:#2a1240;padding:4px 10px;border-radius:12px;margin-top:-4px}
+@keyframes balloon{0%{transform:translateY(0) rotate(-4deg);opacity:1}50%{transform:translateY(-55vh) rotate(5deg)}100%{transform:translateY(-120vh) rotate(-3deg);opacity:0}}
+
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(30px);background:#fff;color:#2a1240;padding:10px 18px;border-radius:999px;font-size:.82rem;font-weight:600;opacity:0;transition:.4s;z-index:60;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+footer{text-align:center;padding:10px 20px 20px;font-size:.75rem;opacity:.7}
+</style>
+</head>
+<body class="locked" data-theme="sunrise">
+<canvas id="fx"></canvas>
+
+<div id="start">
+  <div class="moon"></div>
+  <h1 data-i="sT">2027 is on its way</h1>
+  <p data-i="sS"></p>
+  <p id="startLeft" style="margin-top:14px;color:var(--gold);font-weight:600;font-size:1.1rem"></p>
+  <div class="langrow">
+    <button class="btn ghost sm" id="lEn">English</button>
+    <button class="btn ghost sm" id="lBn">বাংলা</button>
+  </div>
+  <div class="openrow">
+    <button class="btn" id="goMusic" data-i="goM">🎵 Begin with music</button>
+    <button class="btn ghost" id="goQuiet" data-i="goQ">Begin quietly</button>
+  </div>
+</div>
+<button class="btn ghost sm skip" id="skip" data-i="skip">Skip ›</button>
+
+<!-- scene 1: goodbye -->
+<div class="scene" id="s1">
+  <div class="big26"><span>2</span><span>0</span><span>2</span><span>6</span></div>
+  <div class="sceneTitle fadeLate" data-i="s1T">Goodbye, 2026</div>
+  <div class="sceneSub fadeLate" data-i="s1S"></div>
+</div>
+
+<!-- scene 3: gift box -->
+<div class="scene" id="s3">
+  <div class="sceneTitle" data-i="gT">Tap the gift to open 2027</div>
+  <button class="gift" id="gift" aria-label="Open the gift">
+    <div class="grays"></div>
+    <div class="gyear">2027</div>
+    <div class="gbody"></div>
+    <div class="glid"><span>🎀</span></div>
+  </button>
+  <div class="hint" data-i="gH">👆 tap the gift</div>
+</div>
+
+<!-- scene 4: name reveal -->
+<div class="scene" id="s4">
+  <div class="sceneSub" id="nrLabel" data-i="nrFor">A gift for</div>
+  <div class="nrName" id="nrName"></div>
+  <div class="nrFrom" id="nrFrom"></div>
+  <div class="nrMsg" id="nrMsg"></div>
+</div>
+
+<div class="fab">
+  <button class="btn ghost sm" id="musicBtn">🎵</button>
+  <button class="btn ghost sm" id="langBtn">বাংলা</button>
+</div>
+
+<div id="app">
+  <div class="stars" id="stars"></div>
+
+  <!-- HOME -->
+  <div class="page on" id="pgHome">
+    <header class="hero">
+      <div class="eyebrow" id="eyebrow"></div>
+      <div class="year pre" id="yearEl"><span>2</span><span>0</span><span>2</span><span>7</span></div>
+      <div class="hello" id="hello"></div>
+      <div class="toName" id="toName"></div>
+      <div class="fromLine" id="fromLine"></div>
+      <div class="msgCard" id="msgCard"></div>
+      <div class="countLabel" id="countLabel" data-i="hCount">New Year begins in</div>
+      <div class="count" id="heroCount">
+        <div><strong id="cd">0</strong><span>Days</span></div>
+        <div><strong id="ch">0</strong><span>Hours</span></div>
+        <div><strong id="cm">0</strong><span>Min</span></div>
+        <div><strong id="cs">0</strong><span>Sec</span></div>
+      </div>
+      <div class="bdNote" id="bdNote" data-i="bdNote"></div>
+      <div class="progWrap" id="progWrap"><div class="prog"><div class="bar" id="pbar"></div></div><div class="ptxt" id="ptxt"></div></div>
+      <p class="wish" id="wish"></p>
+      <div class="heroBtns">
+        <button class="btn" id="newWish" data-i="nw">✨ Another wish</button>
+        <button class="btn ghost" id="boom">🎆</button>
+      </div>
+      <div class="themes" id="themes">
+        <button data-t="sunrise" style="background:linear-gradient(135deg,#1c1160,#ff9a4d)" aria-label="sunrise"></button>
+        <button data-t="midnight" style="background:linear-gradient(135deg,#0b1e4a,#38bdf8)" aria-label="midnight"></button>
+        <button data-t="rose" style="background:linear-gradient(135deg,#6d1b5e,#ffb199)" aria-label="rose"></button>
+      </div>
+      <div class="dawn" id="dawn"></div>
+      <svg class="skyline" id="sky" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <div class="sk-label" data-i="dhaka">ঢাকা · DHAKA</div>
+    </header>
+    <div class="row" style="margin-top:18px"><button class="btn ghost" id="replay" data-i="replay">▶ Replay the opening</button></div>
+    <footer data-i="foot">Tap anywhere for sparkles ✨</footer>
+  </div>
+
+  <!-- TIME -->
+  <div class="page" id="pgTime"><section class="wrap">
+    <div class="panel">
+      <h2 data-i="hBd">🇧🇩 Bangladesh time</h2>
+      <p class="s" data-i="sBd"></p>
+      <div class="bdRow"><div class="bdIcon" id="bdIcon">🌙</div><div><div class="bdClock" id="bdClock">--:--:--</div><div class="bdDate" id="bdDate"></div></div></div>
+    </div>
+    <div class="panel">
+      <h2 data-i="hStats">2026 in numbers</h2>
+      <div class="stats">
+        <div class="stat"><strong id="stD">0</strong><span data-i="stDays">days left</span></div>
+        <div class="stat"><strong id="stF">0</strong><span data-i="stFri">Fridays left</span></div>
+        <div class="stat"><strong id="stH">0</strong><span data-i="stHours">hours left</span></div>
+        <div class="stat"><strong id="stM">0</strong><span data-i="stMins">minutes left</span></div>
+        <div class="stat" style="grid-column:1/-1"><strong id="stS">0</strong><span data-i="stSecs">seconds left</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 data-i="hJ">⏳ The journey from 2026 to 2027</h2>
+      <p class="s" data-i="sJ"></p>
+      <div class="tl"><div class="tlEnd" id="tlA">2026</div>
+        <div class="tlTrack"><div class="tlFill" id="tlFill"></div><div class="tlStar" id="tlStar">⭐</div></div>
+        <div class="tlEnd" id="tlB">2027</div></div>
+      <div class="ptxt" id="tlTxt" style="margin:6px 0 14px"></div>
+      <div class="jRow">
+        <div class="months" id="months"></div>
+        <svg class="glass" viewBox="0 0 120 200" aria-hidden="true">
+          <defs>
+            <clipPath id="cpT"><polygon points="25,20 95,20 63,100 57,100"/></clipPath>
+            <clipPath id="cpB"><polygon points="57,100 63,100 95,180 25,180"/></clipPath>
+            <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ff9a4d"/></linearGradient>
+          </defs>
+          <rect x="18" y="10" width="84" height="10" rx="4" fill="#ffd36b"/>
+          <rect x="18" y="180" width="84" height="10" rx="4" fill="#ffd36b"/>
+          <polygon points="25,20 95,20 63,100 57,100" fill="rgba(255,255,255,.08)" stroke="#ffd36b" stroke-width="2"/>
+          <polygon points="57,100 63,100 95,180 25,180" fill="rgba(255,255,255,.08)" stroke="#ffd36b" stroke-width="2"/>
+          <rect id="sandT" x="20" y="100" width="80" height="0" fill="url(#sand)" clip-path="url(#cpT)"/>
+          <rect id="sandB" x="20" y="180" width="80" height="0" fill="url(#sand)" clip-path="url(#cpB)"/>
+          <line id="stream" x1="60" y1="100" x2="60" y2="170" stroke="#ffd36b" stroke-width="2" stroke-dasharray="3 5"><animate attributeName="stroke-dashoffset" from="0" to="-16" dur=".6s" repeatCount="indefinite"/></line>
+          <text x="60" y="62" text-anchor="middle" font-size="16" fill="#fff" opacity=".9" font-family="Fraunces,serif" id="gT">2026</text>
+          <text x="60" y="150" text-anchor="middle" font-size="16" fill="#2a1240" opacity=".85" font-family="Fraunces,serif" id="gB">2027</text>
+        </svg>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 data-i="hWorld">🌍 2027 around the world</h2>
+      <p class="s" data-i="sWorld"></p>
+      <ul class="world" id="world"></ul>
+    </div>
+  </section></div>
+
+  <!-- FUN -->
+  <div class="page" id="pgFun"><section class="wrap">
+    <div class="panel">
+      <h2 data-i="hCookie">🥠 Fortune cookie</h2>
+      <p class="s" data-i="sCookie"></p>
+      <button class="cookie" id="cookie" aria-label="cookie">🥠</button>
+      <div class="slip" id="slip"></div>
+    </div>
+    <div class="panel">
+      <h2 data-i="hLucky">🍀 Lucky 2027 by name</h2>
+      <p class="s" data-i="sLucky"></p>
+      <input id="luckyIn" maxlength="24" data-ph="luckyP" autocomplete="off">
+      <button class="btn" id="luckyBtn" data-i="luckyBtn">Reveal</button>
+      <div class="lucky" id="lucky">
+        <div><span data-i="lkNum">Lucky number</span><strong id="lkN"></strong></div>
+        <div><span data-i="lkCol">Lucky colour</span><strong><i class="dot" id="lkDot"></i></strong><span id="lkC"></span></div>
+        <div><span data-i="lkMas">Lucky mascot</span><strong id="lkM"></strong></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 data-i="hRes">✅ My 2027 resolutions</h2>
+      <p class="s" data-i="sRes"></p>
+      <ul class="res" id="resList"></ul>
+      <input id="resIn" maxlength="60" data-ph="resP" autocomplete="off">
+      <button class="btn" id="resAdd" data-i="resAdd">Add</button>
+    </div>
+    <div class="panel">
+      <h2 data-i="hBal">🎈 Send a wish balloon</h2>
+      <p class="s" data-i="sBal"></p>
+      <input id="balIn" maxlength="50" data-ph="balP" autocomplete="off">
+      <button class="btn" id="balBtn" data-i="balBtn">Release 🎈</button>
+    </div>
+  </section></div>
+
+  <!-- SEND -->
+  <div class="page" id="pgSend"><section class="wrap">
+    <div class="panel">
+      <h2 data-i="hSend">💌 Send this card to someone</h2>
+      <p class="s" data-i="sSend"></p>
+      <input id="toIn" maxlength="24" data-ph="toP" autocomplete="off">
+      <input id="fromIn" maxlength="24" data-ph="frP" autocomplete="off">
+      <textarea id="msgIn" maxlength="90" data-ph="msgP"></textarea>
+      <div class="row">
+        <button class="btn" id="prev" data-i="prev">▶ Preview the name animation</button>
+        <button class="btn ghost" id="copyLink" data-i="copy">Copy link</button>
+      </div>
+      <p class="note" data-i="sendNote"></p>
+    </div>
+    <div class="panel">
+      <h2 data-i="hShare">Share the joy</h2>
+      <p class="s" data-i="sShare"></p>
+      <div class="row">
+        <a class="btn" id="shWa" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn" id="shFb" target="_blank" rel="noopener">Facebook</a>
+        <a class="btn" id="shTw" target="_blank" rel="noopener">X</a>
+      </div>
+    </div>
+  </section></div>
+</div>
+
+<nav id="nav">
+  <button data-pg="Home" class="on"><b>🏠</b><span data-i="nHome">Home</span></button>
+  <button data-pg="Time"><b>⏳</b><span data-i="nTime">Time</span></button>
+  <button data-pg="Fun"><b>🎉</b><span data-i="nFun">Fun</span></button>
+  <button data-pg="Send"><b>💌</b><span data-i="nSend">Send</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var TARGET=Date.UTC(2026,11,31,18,0,0);  /* 1 Jan 2027, 12:00 AM Bangladesh time (UTC+6) */
+var YSTART=Date.UTC(2025,11,31,18,0,0);  /* 1 Jan 2026, 12:00 AM Bangladesh time */
+
+/* ================= text ================= */
+var T={
+en:{sT:"2027 is on its way",sS:"Open the card and count down with us",goM:"🎵 Begin with music",goQ:"Begin quietly",skip:"Skip ›",
+ s1T:"Goodbye, 2026",s1S:"Thank you for every laugh, lesson and little miracle.",
+ gT:"Tap the gift to open 2027",gH:"👆 tap the gift",nrFor:"A gift for",nrFrom:"With love from {n}",
+ cEyebrow:"Coming soon",eyebrow:"Welcome",cHello:"2027 is coming…",hello:"Happy New Year",boomE:"🎆",
+ toDef:"For you, with love 💫",toLbl:"For {n}",fromLbl:"With love from {n}",nw:"✨ Another wish",
+ hCount:"New Year begins in",done:"🎉 It's here — Happy New Year! 🎉",u:["Days","Hours","Min","Sec"],
+ bdNote:"Counting to 12:00 AM, 1 January 2027 · Bangladesh time 🇧🇩",pTxt:"2026 is {p}% done",
+ dhaka:"DHAKA · ঢাকা",replay:"▶ Replay the opening",foot:"Tap anywhere for sparkles ✨",
+ nHome:"Home",nTime:"Time",nFun:"Fun",nSend:"Send",
+ hBd:"🇧🇩 Bangladesh time",sBd:"Live time in Bangladesh (UTC+6), wherever you open this card.",
+ hStats:"2026 in numbers",stDays:"days left",stFri:"Fridays left",stHours:"hours left",stMins:"minutes left",stSecs:"seconds left",
+ hJ:"⏳ The journey from 2026 to 2027",sJ:"Every month, every grain of sand, every second moves us closer.",tl2026:"2026",tl2027:"2027",daysLeftTxt:"{n} days left in 2026",
+ hWorld:"🌍 2027 around the world",sWorld:"When the New Year arrives in each city, shown in Bangladesh time.",wHere:"🎉 2027 is here",wIn:"in {t}",wAt:"{t} (Bangladesh time)",
+ hCookie:"🥠 Fortune cookie",sCookie:"Tap the cookie to crack it open. Just for fun.",
+ hLucky:"🍀 Lucky 2027 by name",sLucky:"Just for fun. It is not a prediction.",luckyP:"Type a name",luckyBtn:"Reveal",lkNum:"Lucky number",lkCol:"Lucky colour",lkMas:"Lucky mascot",
+ hRes:"✅ My 2027 resolutions",sRes:"Add up to 5. They stay on this device and you can tick them off.",resP:"I will…",resAdd:"Add",resFull:"You can add up to 5.",
+ hBal:"🎈 Send a wish balloon",sBal:"Type a wish and let it float away into 2027.",balP:"Your wish…",balBtn:"Release 🎈",
+ hSend:"💌 Send this card to someone",sSend:"Write who it is for and who it is from. The card greets them with an animated name.",toP:"To (any language)",frP:"From (your name)",msgP:"A short message (optional)",prev:"▶ Preview the name animation",copy:"Copy link",
+ sendNote:"The names and message travel inside the link, so the other person sees them when they open it.",needName:"Please type a name first.",
+ hShare:"Share the joy",sShare:"Send this card to friends and family.",
+ mOn:"🎵 On",mOff:"🎵 Off",lang:"বাংলা",copied:"Link copied!",copyFail:"Copy the address from your browser bar.",
+ shareText:"Welcome 2027! A card for you:",shareTo:"Welcome 2027, {n}! A card for you:",
+ months:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],wdays:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],mfull:["January","February","March","April","May","June","July","August","September","October","November","December"],
+ cities:["Kiritimati","Auckland","Sydney","Tokyo","Dhaka","Dubai","Paris","London","New York","Los Angeles","Honolulu"],
+ colors:["Golden yellow","Sky blue","Rose pink","Leaf green","Sunset orange","Royal purple","Ocean teal","Cherry red"],
+ cWishes:["A brand-new year is on its way. May it find you healthy, hopeful and ready.","Only a few more sunsets of 2026. Make a wish for the year ahead.","The best chapters begin with a little wait. Hold on, 2027 is almost here.","Pack your dreams and your courage: a fresh year arrives at midnight.","The stars are practising their fireworks. Count down with us!"],
+ wishes:["May 2027 bring you joy in small moments, courage for big ones, and people who make every day brighter.","Leave the worries behind and carry the lessons forward. A fresh page is waiting for you.","Wishing you good health, open doors, and a year of kind surprises.","May your dreams get brave, your days get lighter, and your heart stay full.","Here's to new beginnings, better days, and a year that is gentle with you."],
+ fortunes:["A small kindness you do this year will come back as a big joy.","The thing you are waiting for is also waiting for you.","Your calm will be your superpower in 2027.","Say yes to one thing that scares you a little.","Someone is quietly proud of you today.","Your best chapter has not been written yet.","A short walk will bring you a long idea.","Share your food, share your smile, share your luck."]},
+bn:{sT:"২০২৭ আসছে",sS:"কার্ড খুলুন আর আমাদের সাথে অপেক্ষার প্রহর গুনুন",goM:"🎵 গানসহ শুরু করুন",goQ:"চুপচাপ শুরু করুন",skip:"এড়িয়ে যান ›",
+ s1T:"বিদায়, ২০২৬",s1S:"প্রতিটি হাসি, শিক্ষা আর ছোট ছোট অলৌকিক মুহূর্তের জন্য ধন্যবাদ।",
+ gT:"গিফট বক্সে ট্যাপ করুন, খুলুন ২০২৭",gH:"👆 গিফটে ট্যাপ করুন",nrFor:"উপহার পাচ্ছেন",nrFrom:"ভালোবাসায় {n}",
+ cEyebrow:"আসছে",eyebrow:"স্বাগতম",cHello:"২০২৭ আসছে…",hello:"শুভ নতুন বছর",boomE:"🎆",
+ toDef:"ভালোবাসা সহ, আপনার জন্য 💫",toLbl:"{n}-এর জন্য",fromLbl:"ভালোবাসায় {n}",nw:"✨ আরেকটি শুভেচ্ছা",
+ hCount:"নতুন বছর শুরু হতে বাকি",done:"🎉 নতুন বছর এসে গেছে — শুভ নববর্ষ! 🎉",u:["দিন","ঘণ্টা","মিনিট","সেকেন্ড"],
+ bdNote:"গোনা হচ্ছে ১ জানুয়ারি ২০২৭, রাত ১২:০০ পর্যন্ত · বাংলাদেশ সময় 🇧🇩",pTxt:"২০২৬ সাল {p}% শেষ",
+ dhaka:"ঢাকা · DHAKA",replay:"▶ শুরুর অ্যানিমেশন আবার দেখুন",foot:"যেকোনো জায়গায় ট্যাপ করুন ✨",
+ nHome:"হোম",nTime:"সময়",nFun:"মজা",nSend:"পাঠান",
+ hBd:"🇧🇩 বাংলাদেশ সময়",sBd:"আপনি যেখান থেকেই খুলুন, এখানে দেখাবে বাংলাদেশের এখনকার সময় (UTC+6)।",
+ hStats:"সংখ্যায় ২০২৬",stDays:"দিন বাকি",stFri:"শুক্রবার বাকি",stHours:"ঘণ্টা বাকি",stMins:"মিনিট বাকি",stSecs:"সেকেন্ড বাকি",
+ hJ:"⏳ ২০২৬ থেকে ২০২৭-এর পথচলা",sJ:"প্রতিটি মাস, প্রতিটি বালুকণা, প্রতিটি সেকেন্ড আমাদের নতুন বছরের কাছে নিয়ে যাচ্ছে।",tl2026:"২০২৬",tl2027:"২০২৭",daysLeftTxt:"২০২৬-এর আর {n} দিন বাকি",
+ hWorld:"🌍 দুনিয়াজুড়ে ২০২৭",sWorld:"প্রতিটি শহরে নতুন বছর কখন আসছে, বাংলাদেশ সময়ে দেখানো।",wHere:"🎉 ২০২৭ এসে গেছে",wIn:"আর {t}",wAt:"{t} (বাংলাদেশ সময়)",
+ hCookie:"🥠 ভাগ্য-কুকি",sCookie:"কুকি চেপে ভাঙুন। শুধু মজার জন্য।",
+ hLucky:"🍀 নাম দিয়ে ২০২৭-এর সৌভাগ্য",sLucky:"শুধু মজার জন্য। এটি ভবিষ্যদ্বাণী নয়।",luckyP:"একটি নাম লিখুন",luckyBtn:"দেখুন",lkNum:"সৌভাগ্যের সংখ্যা",lkCol:"সৌভাগ্যের রং",lkMas:"সৌভাগ্যের মাস্কট",
+ hRes:"✅ আমার ২০২৭-এর সংকল্প",sRes:"৫টি পর্যন্ত যোগ করুন। এগুলো এই ডিভাইসে থাকবে, আর পূরণ হলে টিক দিতে পারবেন।",resP:"আমি করব…",resAdd:"যোগ করুন",resFull:"৫টির বেশি যোগ করা যাবে না।",
+ hBal:"🎈 শুভেচ্ছার বেলুন ওড়ান",sBal:"একটি ইচ্ছা লিখুন আর ২০২৭-এর দিকে ভেসে যেতে দিন।",balP:"আপনার ইচ্ছা…",balBtn:"বেলুন ওড়ান 🎈",
+ hSend:"💌 কার্ডটি কাউকে পাঠান",sSend:"কার জন্য আর কার পক্ষ থেকে লিখুন। কার্ড তাকে অ্যানিমেটেড নামে শুভেচ্ছা জানাবে।",toP:"কার জন্য (যেকোনো ভাষায়)",frP:"কার পক্ষ থেকে (আপনার নাম)",msgP:"ছোট একটি বার্তা (ঐচ্ছিক)",prev:"▶ নামের অ্যানিমেশন দেখুন",copy:"লিংক কপি",
+ sendNote:"নাম আর বার্তা লিংকের ভেতরেই থাকে, তাই অন্য মানুষটি খুললেই সেগুলো দেখতে পাবে।",needName:"আগে একটি নাম লিখুন।",
+ hShare:"আনন্দ ছড়িয়ে দিন",sShare:"বন্ধু ও পরিবারকে কার্ডটি পাঠান।",
+ mOn:"🎵 চালু",mOff:"🎵 বন্ধ",lang:"English",copied:"লিংক কপি হয়েছে!",copyFail:"ব্রাউজারের ঠিকানার ঘর থেকে কপি করুন।",
+ shareText:"স্বাগতম ২০২৭! আপনার জন্য একটি কার্ড:",shareTo:"স্বাগতম ২০২৭, {n}! আপনার জন্য একটি কার্ড:",
+ months:["জানু","ফেব্রু","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টে","অক্টো","নভে","ডিসে"],wdays:["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"],mfull:["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"],
+ cities:["কিরিবাতি","অকল্যান্ড","সিডনি","টোকিও","ঢাকা","দুবাই","প্যারিস","লন্ডন","নিউ ইয়র্ক","লস অ্যাঞ্জেলেস","হনলুলু"],
+ colors:["সোনালি হলুদ","আকাশি নীল","গোলাপি","সবুজ","সূর্যাস্তের কমলা","রাজকীয় বেগুনি","সমুদ্র নীলাভ সবুজ","চেরি লাল"],
+ cWishes:["একটি একেবারে নতুন বছর আসছে। সুস্থ, আশাবাদী আর প্রস্তুত অবস্থায় যেন সে আপনাকে পায়।","২০২৬-এর আর কয়েকটি সূর্যাস্ত বাকি। সামনের বছরের জন্য একটি ইচ্ছা করে রাখুন।","সেরা অধ্যায়গুলো একটু অপেক্ষা দিয়েই শুরু হয়। অপেক্ষা করুন, ২০২৭ প্রায় এসে গেছে।","স্বপ্ন আর সাহস গুছিয়ে নিন: মধ্যরাতেই আসছে নতুন বছর।","তারারা আতশবাজির মহড়া দিচ্ছে। আমাদের সাথে গুনুন!"],
+ wishes:["২০২৭ আপনাকে দিক ছোট ছোট মুহূর্তের আনন্দ, বড় স্বপ্নের সাহস, আর এমন মানুষ যারা প্রতিদিন আলো ছড়ায়।","দুশ্চিন্তা পেছনে রেখে শিক্ষাগুলো সাথে নিন। নতুন একটি পাতা আপনার অপেক্ষায়।","সুস্থতা, খোলা দরজা আর মিষ্টি সব চমকে ভরা হোক আপনার নতুন বছর।","স্বপ্নগুলো সাহসী হোক, দিনগুলো হালকা হোক, আর মন থাকুক ভরপুর।","নতুন শুরু, ভালো দিন আর আপনার প্রতি সদয় একটি বছরের জন্য শুভকামনা।"],
+ fortunes:["এ বছর ছোট একটি দয়া করলে সেটি বড় আনন্দ হয়ে ফিরে আসবে।","আপনি যার অপেক্ষায়, সেও আপনার অপেক্ষায়।","২০২৭-এ আপনার শান্ত থাকাই হবে আপনার শক্তি।","যে কাজটি একটু ভয় দেখায়, তাতে একবার হ্যাঁ বলুন।","আজ কেউ চুপচাপ আপনাকে নিয়ে গর্বিত।","আপনার সেরা অধ্যায়টি এখনো লেখা হয়নি।","ছোট একটু হাঁটলে বড় একটি ভাবনা আসবে।","খাবার ভাগ করুন, হাসি ভাগ করুন, সৌভাগ্যও ভাগ করুন।"]}
+};
+var lang='en',wishIdx=0,playing=false,opened=false,previewing=false;
+function tt(){return T[lang];}
+function bn(str){return lang==='bn'?String(str).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'.charAt(d);}):String(str);}
+function pre(){return TARGET>Date.now();}
+
+/* ================= names in the link (any language) ================= */
+function enc(s){try{return Array.prototype.map.call(new TextEncoder().encode(s),function(b){return (b<16?'0':'')+b.toString(16);}).join('');}catch(e){return '';}}
+function dec(h,max){
+  if(!h||h==='z'||h.length%2||!/^[0-9a-fA-F]+$/.test(h))return '';
+  try{var a=[];for(var i=0;i<h.length;i+=2)a.push(parseInt(h.substr(i,2),16));
+    return new TextDecoder('utf-8').decode(new Uint8Array(a)).replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,max);}catch(e){return '';}
+}
+var N={to:'',from:'',msg:''};
+function readHash(){
+  var h=(location.hash||'').replace('#','');N={to:'',from:'',msg:''};
+  if(h.indexOf('n-')===0){var p=h.slice(2).split('-');N.to=dec(p[0],24);N.from=dec(p[1],24);N.msg=dec(p[2],90);}
+  else if(h.indexOf('to-')===0){N.to=h.slice(3).replace(/-/g,' ').replace(/[^A-Za-z0-9 ]/g,'').trim().slice(0,24);}
+}
+function writeHash(){
+  var to=$('toIn').value.trim(),fr=$('fromIn').value.trim(),ms=$('msgIn').value.trim();
+  var h=(to||fr||ms)?('n-'+(enc(to)||'z')+'-'+(enc(fr)||'z')+'-'+(enc(ms)||'z')):'';
+  try{history.replaceState(null,'',h?('#'+h):location.pathname+location.search);}catch(e){location.hash=h;}
+  readHash();renderNames();updateShare();
+}
+/* split into display clusters (keeps Bengali conjuncts and vowel signs together) */
+function clusters(str){
+  try{if(window.Intl&&Intl.Segmenter){var out=[];var it=new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(str);for(var x of it)out.push(x.segment);if(out.length)return out;}}catch(e){}
+  var res=[];Array.from(str).forEach(function(ch){
+    var prev=res[res.length-1];
+    if(prev&&(/\p{M}/u.test(ch)||ch==='‍'||ch==='‌'||/্$/.test(prev)))res[res.length-1]=prev+ch;else res.push(ch);
+  });return res;
+}
+function renderNames(){
+  var x=tt(),el=$('toName');el.innerHTML='';
+  if(N.to){
+    var lab=x.toLbl.split('{n}');
+    if(lab[0].trim()){var s0=document.createElement('span');s0.className='w';s0.style.setProperty('--i',0);s0.textContent=lab[0];el.appendChild(s0);}
+    var i=1;clusters(N.to).forEach(function(c){var s=document.createElement('span');s.className='w';s.style.setProperty('--i',i++);s.textContent=c===' '?' ':c;el.appendChild(s);});
+    if(lab[1]&&lab[1].trim()){var s1=document.createElement('span');s1.className='w';s1.style.setProperty('--i',i);s1.textContent=lab[1];el.appendChild(s1);}
+  }else{var p=document.createElement('div');p.className='toPlain';p.textContent=x.toDef;el.appendChild(p);}
+  $('fromLine').textContent=N.from?x.fromLbl.replace('{n}',N.from):'';
+  var mc=$('msgCard');mc.style.display=N.msg?'block':'none';mc.textContent=N.msg?('💬 '+N.msg):'';
+  if(document.activeElement!==$('toIn'))$('toIn').value=N.to;
+  if(document.activeElement!==$('fromIn'))$('fromIn').value=N.from;
+  if(document.activeElement!==$('msgIn'))$('msgIn').value=N.msg;
+}
+
+/* ================= apply text ================= */
+function applyText(){
+  var x=tt();document.documentElement.lang=lang==='bn'?'bn':'en';
+  [].forEach.call(document.querySelectorAll('[data-i]'),function(e){var k=e.getAttribute('data-i');if(typeof x[k]==='string')e.textContent=x[k];});
+  [].forEach.call(document.querySelectorAll('[data-ph]'),function(e){var k=e.getAttribute('data-ph');if(x[k])e.placeholder=x[k];});
+  ['cd','ch','cm','cs'].forEach(function(id,i){var s=$(id).nextElementSibling;if(s)s.textContent=x.u[i];});
+  var p=pre();$('eyebrow').textContent=p?x.cEyebrow:x.eyebrow;$('hello').textContent=p?x.cHello:x.hello;$('boom').textContent=x.boomE;
+  $('yearEl').classList.toggle('pre',p);
+  var wl=p?x.cWishes:x.wishes;$('wish').textContent=wl[wishIdx%wl.length];
+  $('langBtn').textContent=x.lang;$('musicBtn').textContent=playing?x.mOn:x.mOff;
+  renderNames();updateShare();tick();renderBd();
+}
+
+/* ================= stars + skyline ================= */
+(function(){var st=$('stars');for(var i=0;i<90;i++){var s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*3+'s';s.style.transform='scale('+(.5+Math.random()*1.3)+')';st.appendChild(s);}})();
+(function(){
+  var seed=7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
+  var svg='<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0a30"/><stop offset="1" stop-color="#05041a"/></linearGradient></defs>',wins='';
+  function bld(x,w,h){svg+='<rect x="'+x+'" y="'+(260-h)+'" width="'+w+'" height="'+h+'" fill="url(#sg)"/>';
+    for(var wy=260-h+12;wy<252;wy+=14){for(var wx=x+6;wx<x+w-6;wx+=11){if(rnd()<.35){wins+='<rect class="win" style="animation-delay:'+(rnd()*3).toFixed(2)+'s" x="'+wx+'" y="'+wy+'" width="4" height="6" fill="#ffd36b"/>';}}}}
+  var x=-10;while(x<810){var w=26+Math.floor(rnd()*34),h=50+Math.floor(rnd()*110);if(x>300&&x<470){x+=w+2;continue;}bld(x,w,h);x+=w+2;}
+  svg+='<g fill="url(#sg)"><rect x="320" y="190" width="150" height="70"/><path d="M335 190 A60 60 0 0 1 455 190 Z"/><circle cx="395" cy="116" r="3"/><rect x="394" y="108" width="2" height="12"/><rect x="300" y="120" width="14" height="140"/><path d="M300 120 L307 98 L314 120 Z"/><rect x="476" y="120" width="14" height="140"/><path d="M476 120 L483 98 L490 120 Z"/><rect x="345" y="160" width="12" height="30"/><path d="M345 160 A6 6 0 0 1 357 160Z"/><rect x="433" y="160" width="12" height="30"/><path d="M433 160 A6 6 0 0 1 445 160Z"/></g>';
+  svg+='<rect x="0" y="252" width="800" height="8" fill="#05041a"/>'+wins;$('sky').innerHTML=svg;
+})();
+
+/* ================= Bangladesh time, stats, journey, world ================= */
+function bdNow(){return new Date(Date.now()+6*3600000);} /* read with getUTC* = Bangladesh wall-clock */
+function z2(n){return n<10?'0'+n:''+n;}
+function periodBn(h){return h<4?'রাত':h<6?'ভোর':h<12?'সকাল':h<15?'দুপুর':h<17?'বিকেল':h<19?'সন্ধ্যা':'রাত';}
+function fmtBd(ms){var d=new Date(ms+6*3600000),h=d.getUTCHours(),h12=h%12||12,per=lang==='bn'?periodBn(h):(h>=12?'PM':'AM');return bn(z2(h12)+':'+z2(d.getUTCMinutes()))+' '+per+', '+bn(d.getUTCDate())+' '+tt().months[d.getUTCMonth()];}
+function renderBd(){
+  var d=bdNow(),h=d.getUTCHours(),m=d.getUTCMinutes(),sec=d.getUTCSeconds(),x=tt(),h12=h%12||12;
+  var per=lang==='bn'?periodBn(h):(h>=12?'PM':'AM');
+  $('bdClock').textContent=bn(z2(h12)+':'+z2(m)+':'+z2(sec))+' '+per;
+  $('bdDate').textContent=x.wdays[d.getUTCDay()]+', '+bn(d.getUTCDate())+' '+x.mfull[d.getUTCMonth()]+' '+bn(d.getUTCFullYear());
+  $('bdIcon').textContent=(h<5||h>=19)?'🌙':(h<7?'🌅':(h>=17?'🌇':'☀️'));
+  var now=Date.now(),leftMs=Math.max(0,TARGET-now),tsec=Math.floor(leftMs/1000);
+  function fmtN(n){return bn(n.toLocaleString('en-US'));}
+  $('stD').textContent=fmtN(Math.floor(leftMs/86400000));$('stH').textContent=fmtN(Math.floor(tsec/3600));$('stM').textContent=fmtN(Math.floor(tsec/60));$('stS').textContent=fmtN(tsec);
+  var fr=0;if(leftMs>0){var t0=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()),t1=Date.UTC(2026,11,31);for(var t=t0;t<=t1;t+=86400000){if(new Date(t).getUTCDay()===5)fr++;}}
+  $('stF').textContent=fmtN(fr);
+  var box=$('months');if(!box.children.length){for(var i=0;i<12;i++){var tl=document.createElement('div');tl.className='mt';box.appendChild(tl);}}
+  var yr=d.getUTCFullYear(),mo=d.getUTCMonth(),dim=new Date(Date.UTC(yr,mo+1,0)).getUTCDate(),frac=((d.getUTCDate()-1)+(h+m/60)/24)/dim;
+  for(var k=0;k<12;k++){
+    var el=box.children[k],st=yr>2026?'past':(yr<2026?'':(k<mo?'past':(k===mo?'now':'')));
+    el.className='mt '+st;el.innerHTML='';
+    if(st==='now'){var f=document.createElement('i');f.style.width=(frac*100).toFixed(0)+'%';el.appendChild(f);}
+    var sp=document.createElement('span');sp.textContent=(st==='past'?'✓ ':'')+x.months[k];el.appendChild(sp);
+  }
+  var pc=Math.max(0,Math.min(1,(now-YSTART)/(TARGET-YSTART)));
+  $('tlFill').style.width=(pc*100).toFixed(2)+'%';$('tlStar').style.left=(pc*100).toFixed(2)+'%';
+  $('tlTxt').textContent=x.daysLeftTxt.replace('{n}',bn(Math.ceil(leftMs/86400000)))+' · '+bn((pc*100).toFixed(1))+'%';
+  $('tlA').textContent=x.tl2026;$('tlB').textContent=x.tl2027;$('gT').textContent=bn(2026);$('gB').textContent=bn(2027);
+  var hT=80*(1-pc),hB=80*pc;
+  $('sandT').setAttribute('y',100-hT);$('sandT').setAttribute('height',hT);$('sandB').setAttribute('y',180-hB);$('sandB').setAttribute('height',hB);
+  $('stream').style.display=(pc<1&&pc>0)?'':'none';
+  /* world */
+  var offs=[14,13,11,9,6,4,1,0,-5,-8,-10],w=$('world');w.innerHTML='';
+  offs.forEach(function(o,i){
+    var arrive=Date.UTC(2027,0,1,0,0,0)-o*3600000,delta=arrive-now,li=document.createElement('li'),L=document.createElement('div'),R=document.createElement('div');
+    var b=document.createElement('b');b.textContent=x.cities[i];var sm=document.createElement('small');sm.textContent=x.wAt.replace('{t}',fmtBd(arrive));L.appendChild(b);L.appendChild(sm);
+    if(delta<=0){li.className='here';R.textContent=x.wHere;}
+    else{var hh=Math.floor(delta/3600000),mm=Math.floor(delta%3600000/60000),dd=Math.floor(hh/24),tx=(dd?bn(dd)+(lang==='bn'?'দি ':'d '):'')+bn(hh%24)+(lang==='bn'?'ঘ ':'h ')+bn(mm)+(lang==='bn'?'মি':'m');R.textContent=x.wIn.replace('{t}',tx);}
+    if(o===6)li.className+=' me';
+    li.appendChild(L);li.appendChild(R);w.appendChild(li);
+  });
+}
+var YS=YSTART;
+function tick(){
+  var d=TARGET-Date.now(),p=d>0;
+  $('heroCount').style.display=p?'':'none';$('progWrap').style.display=p?'':'none';$('bdNote').style.display=p?'':'none';
+  var days=Math.floor(d/86400000),hrs=Math.floor(d/3600000),sl=$('startLeft');
+  if(!p){$('countLabel').textContent=tt().done;sl.textContent='';$('dawn').style.opacity=1;return;}
+  $('countLabel').textContent=tt().hCount;
+  var s=Math.floor(d/1000);$('cd').textContent=Math.floor(s/86400);$('ch').textContent=Math.floor(s%86400/3600);$('cm').textContent=Math.floor(s%3600/60);$('cs').textContent=s%60;
+  sl.textContent=days>=1?(lang==='bn'?'আর '+days+' দিন বাকি':days+' days to go'):(lang==='bn'?'আর '+hrs+' ঘণ্টা বাকি':hrs+' hours to go');
+  var pc=Math.max(0,Math.min(100,(Date.now()-YS)/(TARGET-YS)*100));
+  $('pbar').style.width=pc.toFixed(1)+'%';$('ptxt').textContent=tt().pTxt.replace('{p}',bn(pc.toFixed(1)));
+  $('dawn').style.opacity=(.3+.7*Math.max(0,Math.min(1,1-d/(60*86400000)))).toFixed(2);
+}
+setInterval(function(){tick();renderBd();},1000);
+
+/* ================= canvas effects ================= */
+var cv=$('fx'),cx=cv.getContext('2d'),W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,2);
+function resize(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);}
+resize();addEventListener('resize',resize);
+var pal=[[255,214,120],[255,111,145],[167,139,250],[125,211,252],[255,255,255],[255,160,70]];
+var rockets=[],parts=[],confetti=[],embers=[],emberOn=false,confettiOn=false,autoFw=false;
+function launch(x,y){rockets.push({x:x||Math.random()*W,y:H,ty:y||(H*.1+Math.random()*H*.4),vy:-(7+Math.random()*3),c:pal[Math.random()*pal.length|0]});}
+function burst(x,y,c){var n=70+Math.random()*40|0,ring=Math.random()<.4;for(var i=0;i<n;i++){var a=Math.PI*2*i/n,sp=ring?4.2:1.5+Math.random()*4.5;parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,dec:.008+Math.random()*.014,c:c,sz:1.2+Math.random()*1.6});}}
+function sparkle(x,y){for(var i=0;i<14;i++){var a=Math.random()*6.28,sp=1+Math.random()*2.5;parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,dec:.03,c:pal[Math.random()*pal.length|0],sz:1.5});}}
+function newConfetti(y){confetti.push({x:Math.random()*W,y:y===undefined?-10:y,w:5+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*.2,v:1.5+Math.random()*2.5,sw:Math.random()*6.28,c:pal[Math.random()*pal.length|0]});}
+function confettiBurst(n){for(var i=0;i<(n||60);i++)newConfetti(-Math.random()*H*.5);}
+function frame(){
+  cx.clearRect(0,0,W,H);
+  if(emberOn&&Math.random()<.6)embers.push({x:Math.random()*W,y:H+10,vx:(Math.random()-.5)*.6,vy:-(.6+Math.random()*1.6),r:1+Math.random()*2.2,l:1});
+  for(var e=embers.length-1;e>=0;e--){var m=embers[e];m.x+=m.vx+Math.sin(m.y/30)*.3;m.y+=m.vy;m.l-=.003;if(m.l<=0||m.y<-10){embers.splice(e,1);continue;}cx.fillStyle='rgba(255,'+(120+m.l*100|0)+',60,'+m.l+')';cx.beginPath();cx.arc(m.x,m.y,m.r,0,6.3);cx.fill();}
+  for(var k=confetti.length-1;k>=0;k--){var c=confetti[k];c.y+=c.v;c.sw+=.04;c.x+=Math.sin(c.sw)*.8;c.r+=c.vr;cx.save();cx.translate(c.x,c.y);cx.rotate(c.r);cx.fillStyle='rgb('+c.c+')';cx.fillRect(-c.w/2,-c.h/2,c.w,c.h);cx.restore();if(c.y>H+20)confetti.splice(k,1);}
+  cx.globalCompositeOperation='lighter';
+  for(var a=rockets.length-1;a>=0;a--){var r=rockets[a];r.y+=r.vy;r.vy*=.985;cx.fillStyle='rgba('+r.c+',.9)';cx.beginPath();cx.arc(r.x,r.y,2,0,6.3);cx.fill();if(r.y<=r.ty||r.vy>-1.5){burst(r.x,r.y,r.c);rockets.splice(a,1);}}
+  for(var j=parts.length-1;j>=0;j--){var p=parts[j];p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.vx*=.985;p.life-=p.dec;if(p.life<=0){parts.splice(j,1);continue;}cx.fillStyle='rgba('+p.c+','+p.life+')';cx.beginPath();cx.arc(p.x,p.y,p.sz*p.life+.4,0,6.3);cx.fill();}
+  cx.globalCompositeOperation='source-over';requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setInterval(function(){if(autoFw&&!document.hidden&&rockets.length<3)launch();},1500);
+
+/* ================= music: traditional "Auld Lang Syne" (public domain) ================= */
+var ac=null,master=null,musicTimer=null;
+var F={G4:392,A4:440,C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880};
+var MEL=[['G4',1],['C5',1.5],['C5',.5],['C5',1],['E5',1],['D5',1.5],['C5',.5],['D5',1],['E5',1],['C5',1.5],['C5',.5],['E5',1],['G5',1],['A5',4],['G5',1.5],['E5',.5],['E5',1],['C5',1],['D5',1.5],['C5',.5],['D5',1],['E5',1],['D5',1.5],['C5',.5],['A4',1],['A4',1],['C5',4]];
+var BEAT=60/84;
+function note(f,when,dur,vol,type){var o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(vol,when+.02);g.gain.exponentialRampToValueAtTime(.0001,when+dur);o.connect(g);g.connect(master);o.start(when);o.stop(when+dur+.05);}
+function loopSong(){if(!playing)return;var t0=ac.currentTime+.15,t=t0;
+  MEL.forEach(function(n){var d=n[1]*BEAT;note(F[n[0]],t,Math.min(d*1.1+.6,2.6),.16,'triangle');note(F[n[0]]*2,t,.7,.04,'sine');t+=d;});
+  for(var b=0;b<14;b++){var bt=t0+b*4*BEAT,root=(b%4===3)?196:130.8;note(root,bt,3.2*BEAT,.07,'sine');note(root*1.5,bt+BEAT*2,2*BEAT,.04,'sine');}
+  musicTimer=setTimeout(loopSong,(t-t0)*1000+300);}
+function musicOn(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);playing=true;loopSong();}catch(e){playing=false;}$('musicBtn').textContent=playing?tt().mOn:tt().mOff;}
+function musicOff(){playing=false;clearTimeout(musicTimer);try{if(master){master.gain.value=0;master.disconnect();}}catch(e){}$('musicBtn').textContent=tt().mOff;}
+function pop(){if(!playing||!ac)return;try{note(880+Math.random()*660,ac.currentTime,.5,.08,'sine');}catch(e){}}
+$('musicBtn').onclick=function(){playing?musicOff():musicOn();};
+
+/* ================= scenes ================= */
+var sceneNow=0,timers=[];
+function later(fn,ms){timers.push(setTimeout(fn,ms));}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+function hideScenes(){[1,3,4].forEach(function(i){$('s'+i).classList.remove('on');});$('skip').classList.remove('on');sceneNow=0;emberOn=false;}
+function showScene(n){
+  clearTimers();sceneNow=n;
+  [1,3,4].forEach(function(i){$('s'+i).classList.toggle('on',i===n);});
+  $('skip').classList.add('on');emberOn=(n===1);
+  if(n===1)later(function(){goNext(1);},8200);
+  if(n===3)resetGift();
+  if(n===4)runReveal();
+}
+function goNext(from){
+  if(sceneNow!==from)return;
+  if(from===1)showScene(3);else if(from===3)afterGift();else if(from===4)finishReveal();
+}
+$('skip').onclick=function(){goNext(sceneNow);};
+
+/* gift box */
+var giftOpen=false;
+function resetGift(){giftOpen=false;$('gift').classList.remove('open');}
+function openGift(){
+  if(giftOpen)return;giftOpen=true;$('gift').classList.add('open');pop();
+  for(var i=0;i<5;i++)setTimeout(launch,i*160);confettiBurst(90);
+  later(afterGift,2600);
+}
+$('gift').onclick=openGift;
+function afterGift(){if(N.to)showScene(4);else openApp();}
+
+/* name reveal */
+function runReveal(){
+  var x=tt(),box=$('nrName');box.innerHTML='';$('nrFrom').className='nrFrom';$('nrMsg').className='nrMsg';
+  $('nrFrom').textContent=N.from?x.nrFrom.replace('{n}',N.from):'';$('nrMsg').textContent=N.msg||'';
+  var cl=clusters(N.to),spans=[];
+  cl.forEach(function(c,i){var s=document.createElement('span');s.className='nl';s.style.setProperty('--i',i);s.textContent=c===' '?' ':c;box.appendChild(s);spans.push(s);});
+  spans.forEach(function(s,i){later(function(){var r=s.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,pal[i%pal.length]);pop();},600+i*160+450);});
+  var endLetters=600+spans.length*160+900;
+  later(function(){$('nrFrom').classList.add('on');for(var k=0;k<3;k++)setTimeout(launch,k*220);confettiBurst(50);},endLetters);
+  later(function(){$('nrMsg').classList.add('on');},endLetters+700);
+  later(function(){goNext(4);},endLetters+(N.msg?4200:3200));
+}
+function finishReveal(){hideScenes();if(previewing){previewing=false;}else openApp();}
+
+/* open app */
+function openApp(){
+  clearTimers();hideScenes();
+  document.body.classList.remove('locked');document.body.classList.add('open');opened=true;autoFw=true;showPage('Home');
+  for(var i=0;i<6;i++)setTimeout(launch,400+i*260);setTimeout(function(){confettiBurst(50);},500);
+}
+function begin(withMusic){$('start').classList.add('gone');if(withMusic)musicOn();showScene(1);}
+$('goMusic').onclick=function(){begin(true);};
+$('goQuiet').onclick=function(){begin(false);};
+$('lEn').onclick=function(){lang='en';applyText();};
+$('lBn').onclick=function(){lang='bn';applyText();};
+$('langBtn').onclick=function(){lang=lang==='en'?'bn':'en';applyText();};
+$('replay').onclick=function(){
+  document.body.classList.remove('open');document.body.classList.add('locked');window.scrollTo(0,0);autoFw=false;
+  $('yearEl').innerHTML='<span>2</span><span>0</span><span>2</span><span>7</span>';showScene(1);
+};
+
+/* pages */
+function showPage(id){
+  ['Home','Time','Fun','Send'].forEach(function(p){$('pg'+p).classList.toggle('on',p===id);});
+  [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.getAttribute('data-pg')===id);});
+  window.scrollTo(0,0);
+}
+[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){showPage(b.getAttribute('data-pg'));};});
+
+/* ================= home ================= */
+$('newWish').onclick=function(){var w=$('wish'),LST=pre()?tt().cWishes:tt().wishes,L=LST.length;w.classList.add('fade');setTimeout(function(){wishIdx=(wishIdx+1+Math.floor(Math.random()*(L-1)))%L;w.textContent=LST[wishIdx];w.classList.remove('fade');},400);};
+$('boom').onclick=function(){for(var i=0;i<7;i++)setTimeout(launch,i*200);confettiBurst(60);pop();};
+[].forEach.call(document.querySelectorAll('#themes button'),function(b){
+  b.onclick=function(){document.body.setAttribute('data-theme',b.getAttribute('data-t'));[].forEach.call(document.querySelectorAll('#themes button'),function(o){o.classList.toggle('on',o===b);});};
+});
+document.querySelector('#themes button').classList.add('on');
+addEventListener('pointerdown',function(e){if(!opened||e.target.closest('button,input,textarea,a,nav'))return;sparkle(e.clientX,e.clientY);});
+
+/* ================= toast / share ================= */
+var toastT;function toast(m){var e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on');},2800);}
+function updateShare(){var u=encodeURIComponent(location.href),tx=encodeURIComponent(N.to?tt().shareTo.replace('{n}',N.to):tt().shareText);$('shWa').href='https://wa.me/?text='+tx+'%20'+u;$('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+u;$('shTw').href='https://twitter.com/intent/tweet?text='+tx+'&url='+u;}
+$('copyLink').onclick=function(){try{navigator.clipboard.writeText(location.href).then(function(){toast(tt().copied);},function(){toast(tt().copyFail);});}catch(e){toast(tt().copyFail);}};
+['toIn','fromIn','msgIn'].forEach(function(id){$(id).addEventListener('input',writeHash);});
+addEventListener('hashchange',function(){readHash();renderNames();updateShare();});
+$('prev').onclick=function(){
+  if(!N.to){toast(tt().needName);return;}
+  previewing=true;showScene(4);
+};
+
+/* ================= fun ================= */
+$('cookie').onclick=function(){
+  var b=$('cookie'),s=$('slip'),arr=tt().fortunes;b.classList.remove('crack');void b.offsetWidth;b.classList.add('crack');pop();
+  setTimeout(function(){s.textContent=arr[Math.floor(Math.random()*arr.length)];s.classList.remove('on');void s.offsetWidth;s.classList.add('on');},350);
+};
+function hash32(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+var COLS=['#ffd36b','#6ec6ff','#ff7eb6','#5dd68a','#ff9a4d','#9b6bff','#2fc4b2','#e63950'],MAS=['🐅','🦋','🐟','🌺','🐘','🦜','🐢','🦉'];
+$('luckyIn').value='';
+$('luckyBtn').onclick=function(){
+  var n=$('luckyIn').value.trim()||N.to;if(!n){toast(tt().needName);return;}
+  var h=hash32(n.toLowerCase()+'2027'),ci=h%8,mi=(h>>>3)%8;
+  $('lkN').textContent=bn((h%99)+1);$('lkDot').style.background=COLS[ci];$('lkC').textContent=tt().colors[ci];$('lkM').textContent=MAS[mi];
+  $('lucky').classList.add('on');confettiBurst(30);
+};
+/* resolutions (saved in this browser only) */
+var RES=[],RKEY='ny27_resolutions';
+try{RES=JSON.parse(localStorage.getItem(RKEY)||'[]');if(!Array.isArray(RES))RES=[];}catch(e){RES=[];}
+function saveRes(){try{localStorage.setItem(RKEY,JSON.stringify(RES));}catch(e){}}
+function renderRes(){
+  var ul=$('resList');ul.innerHTML='';
+  RES.forEach(function(r,i){
+    var li=document.createElement('li');if(r.d)li.className='done';
+    var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!r.d;cb.onchange=function(){r.d=cb.checked;saveRes();renderRes();if(r.d){confettiBurst(30);pop();}};
+    var sp=document.createElement('span');sp.textContent=r.t;
+    var del=document.createElement('button');del.textContent='✕';del.onclick=function(){RES.splice(i,1);saveRes();renderRes();};
+    li.appendChild(cb);li.appendChild(sp);li.appendChild(del);ul.appendChild(li);
+  });
+}
+$('resAdd').onclick=function(){
+  var v=$('resIn').value.trim();if(!v)return;if(RES.length>=5){toast(tt().resFull);return;}
+  RES.push({t:v.slice(0,60),d:false});$('resIn').value='';saveRes();renderRes();
+};
+renderRes();
+/* wish balloon */
+$('balBtn').onclick=function(){
+  var v=$('balIn').value.trim();if(!v)return;
+  var b=document.createElement('div');b.className='balloon';b.style.left=(10+Math.random()*(Math.max(20,innerWidth-190)))+'px';
+  var em=document.createElement('em');em.textContent='🎈';var sp=document.createElement('span');sp.textContent=v.slice(0,50);b.appendChild(em);b.appendChild(sp);document.body.appendChild(b);
+  setTimeout(function(){b.remove();},7200);$('balIn').value='';pop();
+};
+
+/* ================= init ================= */
+readHash();applyText();
+})();
+</script>
+</body>
+</html>
